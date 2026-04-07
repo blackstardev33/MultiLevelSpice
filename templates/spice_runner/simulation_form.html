@@ -1,0 +1,22 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}Nueva simulación SPICE | Eagle Inspector{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>Nueva simulación SPICE</h1>
+  <a class="button secondary" href="{% url 'spice_runner:simulation_list' %}">Volver</a>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="card form-card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p class="hint">Prioridad: archivo subido, plantilla elegida, texto pegado. Si eliges plantilla, se abrirá el panel para editar parámetros y simular.</p>
+  <button type="submit">Continuar</button>
+</form>
+
+<section class="card">
+  <h2>Netlist de prueba</h2>
+  <pre>{{ sample_netlist }}</pre>
+</section>
+{% endblock %}

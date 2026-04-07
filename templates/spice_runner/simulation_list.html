@@ -1,0 +1,45 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}Simulaciones SPICE | Eagle Inspector{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>Simulaciones SPICE</h1>
+  <div class="actions">
+    <a class="button" href="{% url 'spice_runner:simulation_create' %}">Nueva simulación</a>
+    <a class="button secondary" href="{% url 'spice_runner:simulation_compare' %}">Comparar</a>
+  </div>
+</section>
+
+<p class="hint">MVP de integración: ejecuta ngspice externo en batch mode. No integra todavía imports Eagle ni parsea archivos .raw.</p>
+
+{% if simulations %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Fecha</th>
+        <th>Estado</th>
+        <th>Return code</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for simulation in simulations %}
+        <tr>
+          <td>{{ simulation.id }}</td>
+          <td><a href="{% url 'spice_runner:simulation_detail' simulation.id %}">{{ simulation.name }}</a></td>
+          <td>{{ simulation.created_at }}</td>
+          <td><span class="badge status-{{ simulation.status }}">{{ simulation.get_status_display }}</span></td>
+          <td>
+            {{ simulation.return_code|default_if_none:"" }}
+            <a href="{% url 'spice_runner:simulation_control' simulation.id %}">control</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No hay simulaciones ejecutadas todavía.</p>
+{% endif %}
+{% endblock %}

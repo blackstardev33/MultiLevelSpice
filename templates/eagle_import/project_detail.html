@@ -1,0 +1,57 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}{{ project.name }} | Eagle Inspector{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>{{ project.name }}</h1>
+  <span class="badge">{{ project.get_status_display }}</span>
+</section>
+
+<section class="actions">
+  <a class="button" href="{% url 'eagle_import:parts' project.id %}">Ver partes ({{ counts.parts }})</a>
+  <a class="button" href="{% url 'eagle_import:nets' project.id %}">Ver nets ({{ counts.nets }})</a>
+  <a class="button" href="{% url 'eagle_import:pins' project.id %}">Ver pines ({{ counts.pins }})</a>
+  <a class="button" href="{% url 'eagle_import:bom' project.id %}">Ver BOM ({{ counts.bom }})</a>
+  <a class="button" href="{% url 'eagle_import:library' project.id %}">Ver librería ({{ counts.devicesets }})</a>
+  <a class="button" href="{% url 'eagle_import:matches' project.id %}">Ver match ({{ counts.matches }})</a>
+</section>
+
+{% if project.warnings %}
+  <section class="card warning-block">
+    <h2>Advertencias</h2>
+    <p>{{ project.warnings|linebreaksbr }}</p>
+  </section>
+{% endif %}
+
+{% if project.import_log %}
+  <section class="card">
+    <h2>Log de importación</h2>
+    <p>{{ project.import_log|linebreaksbr }}</p>
+  </section>
+{% endif %}
+
+<section class="card">
+  <h2>Archivos</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Archivo</th>
+        <th>Tipo</th>
+        <th>Estado</th>
+        <th>Mensaje</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for artifact in artifacts %}
+        <tr>
+          <td>{{ artifact.original_name }}</td>
+          <td>{{ artifact.get_artifact_type_display }}</td>
+          <td>{{ artifact.get_parse_status_display }}</td>
+          <td>{{ artifact.parse_message }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

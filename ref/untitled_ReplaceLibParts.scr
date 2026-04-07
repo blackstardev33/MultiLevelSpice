@@ -1,0 +1,19 @@
+# 'EAGLE Version 9.6.2 Copyright (c) 1988-2020 Autodesk, Inc.;
+
+SET UNDO_LOG OFF;
+# Migrate parts to 'C:/Users/MTC/Documents/EAGLE/projects/TEST_/Test/untitled.lbr'
+USE -*;
+USE 'C:/Users/MTC/Documents/EAGLE/projects/TEST_/Test/untitled.lbr';
+#
+# SHEET 1 - MIGRATE PARTS
+#
+EDIT .s1
+REPLACE C1 SPARKFUN-CAPACITORS_1.0UF-0603-16V-10%-X7R;
+REPLACE J1 SPARKFUN-CONNECTORS_CONN_02;
+REPLACE J2 SPARKFUN-CONNECTORS_CONN_02;
+REPLACE L1 SPARKFUN-COILS_2.2μH-4X4-2.2μH-3A-45MOHM;
+REPLACE R1 SPARKFUN-RESISTORS_2.2KOHM-0603-1/10W-1%;
+EDIT .s1
+SET UNDO_LOG ON;
+# Put all libraries back into use
+USE *;

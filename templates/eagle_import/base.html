@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Eagle Inspector{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'eagle_import/styles.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'eagle_import:project_list' %}">Eagle Inspector</a>
+    <nav>
+      <a href="{% url 'eagle_import:project_list' %}">Proyectos</a>
+      <a href="{% url 'eagle_import:upload_project' %}">Subir exports</a>
+      <a href="{% url 'spice_runner:simulation_list' %}">SPICE</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <section class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </section>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

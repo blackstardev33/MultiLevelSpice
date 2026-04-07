@@ -1,0 +1,107 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}{{ part.part }} | {{ project.name }}{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>Parte {{ part.part }}</h1>
+  <a class="button secondary" href="{% url 'eagle_import:parts' project.id %}">Volver a partes</a>
+</section>
+
+<section class="card">
+  <h2>Datos partlist</h2>
+  <table>
+    <tbody>
+      <tr><th>Value</th><td>{{ part.value }}</td></tr>
+      <tr><th>Device</th><td>{{ part.device }}</td></tr>
+      <tr><th>Package</th><td>{{ part.package }}</td></tr>
+      <tr><th>Library</th><td>{{ part.library }}</td></tr>
+      <tr><th>Sheet</th><td>{{ part.sheet }}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Match de librería</h2>
+  {% if match %}
+    <table>
+      <tbody>
+        <tr><th>Confianza</th><td>{{ match.get_confidence_display }}</td></tr>
+        <tr><th>Deviceset</th><td>{% if match.deviceset %}{{ match.deviceset.name }}{% endif %}</td></tr>
+        <tr><th>Device</th><td>{% if match.device %}{{ match.device.name }}{% endif %}</td></tr>
+        <tr><th>Package lib</th><td>{% if match.device %}{{ match.device.package }}{% endif %}</td></tr>
+        <tr><th>Notas</th><td>{{ match.notes }}</td></tr>
+      </tbody>
+    </table>
+  {% else %}
+    <p>Sin match calculado.</p>
+  {% endif %}
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Pinlist</h2>
+    <table>
+      <thead><tr><th>Pad</th><th>Pin</th><th>Dir</th><th>Net</th></tr></thead>
+      <tbody>
+        {% for pin in pins %}
+          <tr><td>{{ pin.pad }}</td><td>{{ pin.pin }}</td><td>{{ pin.direction }}</td><td>{{ pin.net }}</td></tr>
+        {% empty %}
+          <tr><td colspan="4">Sin pines.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Nets asociadas</h2>
+    <table>
+      <thead><tr><th>Net</th><th>Pad</th><th>Pin</th><th>Sheet</th></tr></thead>
+      <tbody>
+        {% for conn in net_connections %}
+          <tr><td>{{ conn.net }}</td><td>{{ conn.pad }}</td><td>{{ conn.pin }}</td><td>{{ conn.sheet }}</td></tr>
+        {% empty %}
+          <tr><td colspan="4">Sin nets.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>BOM asociado</h2>
+  <table>
+    <thead>
+      <tr><th>Value</th><th>Device</th><th>Package</th><th>Description</th><th>PROD_ID</th><th>VALUE</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in bom_entries %}
+        <tr>
+          <td>{{ entry.value }}</td>
+          <td>{{ entry.device }}</td>
+          <td>{{ entry.package }}</td>
+          <td>{{ entry.description }}</td>
+          <td>{{ entry.prod_id }}</td>
+          <td>{{ entry.bom_value }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Sin entrada BOM.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Pin ↔ Pad en librería</h2>
+  <table>
+    <thead><tr><th>Gate</th><th>Pin</th><th>Pad</th></tr></thead>
+    <tbody>
+      {% for connect in library_connects %}
+        <tr><td>{{ connect.gate }}</td><td>{{ connect.pin }}</td><td>{{ connect.pad }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3">Sin mapping de librería.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

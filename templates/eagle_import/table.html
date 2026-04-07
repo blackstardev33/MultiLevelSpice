@@ -1,0 +1,53 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}{{ title }} | {{ project.name }}{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>{{ title }}: {{ project.name }}</h1>
+  <a class="button secondary" href="{% url 'eagle_import:project_detail' project.id %}">Volver</a>
+</section>
+
+<section class="actions">
+  <a class="button" href="{% url 'eagle_import:parts' project.id %}">Ver partes</a>
+  <a class="button" href="{% url 'eagle_import:nets' project.id %}">Ver nets</a>
+  <a class="button" href="{% url 'eagle_import:pins' project.id %}">Ver pines</a>
+  <a class="button" href="{% url 'eagle_import:library' project.id %}">Ver librería</a>
+  <a class="button" href="{% url 'eagle_import:matches' project.id %}">Ver match</a>
+</section>
+
+<form method="get" class="filter-form">
+  <input type="search" name="q" value="{{ q }}" placeholder="Filtrar por texto">
+  <button type="submit">Filtrar</button>
+  <a class="button secondary" href="?format=json{% if q %}&q={{ q|urlencode }}{% endif %}">Exportar JSON</a>
+</form>
+
+<p class="hint">Mostrando {{ rows|length }} de {{ total_count }} registros.</p>
+
+<table>
+  <thead>
+    <tr>
+      {% for header in headers %}
+        <th>{{ header }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        {% for cell in row.cells %}
+          <td>
+            {% if forloop.first and row.detail_href %}
+              <a href="{{ row.detail_href }}">{{ cell }}</a>
+            {% else %}
+              {{ cell }}
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="{{ headers|length }}">Sin registros.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

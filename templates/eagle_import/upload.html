@@ -1,0 +1,17 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}Subir exports | Eagle Inspector{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>Subir exports Eagle</h1>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="card form-card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Importar</button>
+</form>
+
+<p class="hint">Soportado en esta etapa: partlist, pinlist, netlist, bom y .lbr. Los DXF y Spicenetlist se ignoran.</p>
+{% endblock %}

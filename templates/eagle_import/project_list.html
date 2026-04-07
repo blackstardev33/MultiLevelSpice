@@ -1,0 +1,35 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}Proyectos | Eagle Inspector{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>Proyectos importados</h1>
+  <a class="button" href="{% url 'eagle_import:upload_project' %}">Nuevo proyecto</a>
+</section>
+
+{% if projects %}
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Estado</th>
+        <th>Creado</th>
+        <th>Actualizado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for project in projects %}
+        <tr>
+          <td><a href="{% url 'eagle_import:project_detail' project.id %}">{{ project.name }}</a></td>
+          <td>{{ project.get_status_display }}</td>
+          <td>{{ project.created_at }}</td>
+          <td>{{ project.updated_at }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No hay proyectos importados todavía.</p>
+{% endif %}
+{% endblock %}

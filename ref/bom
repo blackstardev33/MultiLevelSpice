@@ -1,0 +1,8 @@
+Partlist exported from C:/Users/MTC/Documents/EAGLE/projects/TEST_/Test/untitled.sch at 07-04-2026 13:54
+
+Part Value Device                    Package        Description                                                                                                     PROD_ID    VALUE
+C1   1.0uF 1.0UF-0603-16V-10%-X7R    0603           1µF ceramic capacitors                                                                                          CAP-13930  1.0uF
+J1         CONN_02                   1X02           Multi connection point. Often used as Generic Header-pin footprint for 0.1 inch spaced/style header connections                 
+J2         CONN_02                   1X02           Multi connection point. Often used as Generic Header-pin footprint for 0.1 inch spaced/style header connections                 
+L1   2.2μH 2.2μH-4X4-2.2μH-3A-45MOHM INDUCTOR_4X4MM 2.2μH Inductor                                                                                                  NDUC-13770 2.2μH
+R1   2.2k  2.2KOHM-0603-1/10W-1%     0603           2.2kΩ resistor                                                                                                  RES-08272  2.2k 

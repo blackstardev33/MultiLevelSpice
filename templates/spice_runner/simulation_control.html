@@ -1,0 +1,129 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}Control SPICE | {{ simulation.name }}{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>Control SPICE: {{ simulation.name }}</h1>
+  <a class="button secondary" href="{% url 'spice_runner:simulation_detail' simulation.id %}">Detalle</a>
+</section>
+
+<form method="post" class="spice-control-form">
+  {% csrf_token %}
+  {{ control_form.non_field_errors }}
+  {{ parameter_form.non_field_errors }}
+
+  <section class="grid two spice-control-grid">
+    <div class="card">
+      <h2>Base del circuito</h2>
+      <table>
+        <tbody>
+          <tr><th>Origen</th><td>{{ simulation.get_source_type_display }}</td></tr>
+          <tr><th>Plantilla</th><td>{% if simulation.template %}{{ simulation.template.name }}{% else %}Netlist libre{% endif %}</td></tr>
+        </tbody>
+      </table>
+
+      {% if simulation.template %}
+        <h3>Parámetros de plantilla</h3>
+        <div class="compact-fields">
+          {% for field in parameter_form %}
+            <label>
+              <span>{{ field.label }}</span>
+              {{ field }}
+              {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+              {{ field.errors }}
+            </label>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="hint">Este panel usará el netlist libre o archivo subido como circuito base y reemplazará solo `.options`, `.op`, `.dc`, `.ac`, `.tran` y `.end`.</p>
+      {% endif %}
+
+      <h2>Tipo de simulación</h2>
+      <div class="radio-stack">
+        {{ control_form.simulation_type }}
+      </div>
+
+      <fieldset>
+        <legend>DC Sweep</legend>
+        <div class="compact-fields three">
+          <label><span>Fuente</span>{{ control_form.dc_source }}{{ control_form.dc_source.errors }}</label>
+          <label><span>Inicio</span>{{ control_form.dc_start_value }}{{ control_form.dc_start_value.errors }}</label>
+          <label><span>Fin</span>{{ control_form.dc_end_value }}{{ control_form.dc_end_value.errors }}</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>AC Sweep</legend>
+        <div class="compact-fields three">
+          <label><span>Tipo</span>{{ control_form.ac_sweep_type }}{{ control_form.ac_sweep_type.errors }}</label>
+          <label><span>Inicio</span>{{ control_form.ac_start_freq }}{{ control_form.ac_start_freq.errors }}</label>
+          <label><span>Fin</span>{{ control_form.ac_end_freq }}{{ control_form.ac_end_freq.errors }}</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Transient</legend>
+        <div class="compact-fields three">
+          <label><span>Inicio</span>{{ control_form.tran_start_time }}{{ control_form.tran_start_time.errors }}</label>
+          <label><span>Stop</span>{{ control_form.tran_stop_time }}{{ control_form.tran_stop_time.errors }}</label>
+          <label><span>Tmax</span>{{ control_form.tran_tmax }}{{ control_form.tran_tmax.errors }}</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Global</legend>
+        <div class="compact-fields three">
+          <label><span># Points</span>{{ control_form.num_points }}{{ control_form.num_points.errors }}</label>
+          <label><span>Max # Points</span>{{ control_form.max_num_points }}{{ control_form.max_num_points.errors }}</label>
+          <label><span>Temp C</span>{{ control_form.temperature_c }}{{ control_form.temperature_c.errors }}</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>DC Sim Options</h2>
+        <div class="compact-fields three">
+          <label><span>abstol</span>{{ control_form.abstol }}{{ control_form.abstol.errors }}</label>
+          <label><span>gmin</span>{{ control_form.gmin }}{{ control_form.gmin.errors }}</label>
+          <label><span>pivrel</span>{{ control_form.pivrel }}{{ control_form.pivrel.errors }}</label>
+          <label><span>itl1</span>{{ control_form.itl1 }}{{ control_form.itl1.errors }}</label>
+          <label><span>itl2</span>{{ control_form.itl2 }}{{ control_form.itl2.errors }}</label>
+          <label><span>pivtol</span>{{ control_form.pivtol }}{{ control_form.pivtol.errors }}</label>
+          <label><span>reltol</span>{{ control_form.reltol }}{{ control_form.reltol.errors }}</label>
+          <label><span>vntol</span>{{ control_form.vntol }}{{ control_form.vntol.errors }}</label>
+          <label><span>rshunt</span>{{ control_form.rshunt }}{{ control_form.rshunt.errors }}</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Transient Sim Options</h2>
+        <div class="compact-fields three">
+          <label><span>chgtol</span>{{ control_form.chgtol }}{{ control_form.chgtol.errors }}</label>
+          <label><span>itl4</span>{{ control_form.itl4 }}{{ control_form.itl4.errors }}</label>
+          <label><span>method</span>{{ control_form.method }}{{ control_form.method.errors }}</label>
+          <label><span>srcsteps</span>{{ control_form.srcsteps }}{{ control_form.srcsteps.errors }}</label>
+          <label><span>trtol</span>{{ control_form.trtol }}{{ control_form.trtol.errors }}</label>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="actions">
+    <button type="submit" name="action" value="update">Update Netlist</button>
+    <button type="submit" name="action" value="simulate">Simulate</button>
+  </section>
+</form>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Preview del bloque SPICE</h2>
+    <pre>{{ control_block }}</pre>
+  </div>
+  <div class="card">
+    <h2>Preview del netlist final</h2>
+    <pre>{{ final_netlist }}</pre>
+  </div>
+</section>
+{% endblock %}

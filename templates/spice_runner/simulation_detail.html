@@ -1,0 +1,242 @@
+{% extends "eagle_import/base.html" %}
+
+{% block title %}{{ simulation.name }} | SPICE{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>{{ simulation.name }}</h1>
+  <a class="button secondary" href="{% url 'spice_runner:simulation_list' %}">Volver</a>
+</section>
+
+<section class="actions">
+  <a class="button" href="{% url 'spice_runner:simulation_create' %}">Nueva simulación</a>
+  <a class="button secondary" href="{% url 'spice_runner:simulation_control' simulation.id %}">Control SPICE</a>
+</section>
+
+<section class="card">
+  <h2>Estado</h2>
+  <table>
+    <tbody>
+      <tr><th>ID</th><td>{{ simulation.id }}</td></tr>
+      <tr><th>Creada</th><td>{{ simulation.created_at }}</td></tr>
+      <tr><th>Estado</th><td><span class="badge status-{{ simulation.status }}">{{ simulation.get_status_display }}</span></td></tr>
+      <tr><th>Origen</th><td>{{ simulation.get_source_type_display }}</td></tr>
+      <tr><th>Return code</th><td>{{ simulation.return_code|default_if_none:"" }}</td></tr>
+      <tr><th>Comando</th><td><code>{{ simulation.command_line }}</code></td></tr>
+      <tr><th>Working dir</th><td>{{ simulation.working_dir }}</td></tr>
+      <tr><th>Error/advertencias</th><td>{{ simulation.error_message|linebreaksbr }}</td></tr>
+      <tr><th>Plantilla</th><td>{% if simulation.template %}{{ simulation.template.name }}{% endif %}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Parámetros usados</h2>
+    <table>
+      <tbody>
+        {% for name, value in simulation.parameter_snapshot_json.items %}
+          <tr><th>{{ name }}</th><td>{{ value }}</td></tr>
+        {% empty %}
+          <tr><td>Sin parámetros de plantilla.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Configuración usada</h2>
+    <table>
+      <tbody>
+        {% for name, value in simulation.config_snapshot_json.items %}
+          <tr><th>{{ name }}</th><td>{{ value }}</td></tr>
+        {% empty %}
+          <tr><td>Sin snapshot de configuración.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Bloque SPICE generado</h2>
+  <pre>{{ simulation.control_block_text }}</pre>
+</section>
+
+<section class="card">
+  <h2>Archivos generados</h2>
+  <table>
+    <thead><tr><th>Archivo</th><th>Existe</th><th>Ruta</th><th>Link</th></tr></thead>
+    <tbody>
+      {% for file in files %}
+        <tr>
+          <td>{{ file.label }}</td>
+          <td>{{ file.exists|yesno:"sí,no" }}</td>
+          <td>{{ file.path }}</td>
+          <td>{% if file.url %}<a href="{{ file.url }}">abrir</a>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Lectura lógica del netlist</h2>
+  <table>
+    <tbody>
+      <tr><th>Nombre</th><td>{{ inspection.netlist.title }}</td></tr>
+      <tr>
+        <th>Fuentes</th>
+        <td>
+          {% for source in inspection.netlist.sources %}
+            <div>{{ source.name }}: {{ source.description }}</div>
+          {% empty %}
+            Sin fuentes detectadas.
+          {% endfor %}
+        </td>
+      </tr>
+      <tr>
+        <th>Configuración</th>
+        <td>
+          {% for analysis in inspection.netlist.analyses %}
+            <span class="badge">{{ analysis.command }}</span>
+          {% empty %}
+            Sin análisis detectados.
+          {% endfor %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Fuentes</h2>
+    <table>
+      <thead><tr><th>Nombre</th><th>Tipo</th><th>+</th><th>-</th><th>DC</th><th>AC</th><th>Forma temporal</th></tr></thead>
+      <tbody>
+        {% for source in inspection.netlist.sources %}
+          <tr>
+            <td>{{ source.name }}</td>
+            <td>{{ source.kind }}</td>
+            <td>{{ source.positive_node }}</td>
+            <td>{{ source.negative_node }}</td>
+            <td>{{ source.dc }}</td>
+            <td>{{ source.ac }}</td>
+            <td>{{ source.waveform }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">Sin fuentes detectadas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Análisis solicitados</h2>
+    <table>
+      <thead><tr><th>Comando</th><th>Tipo</th><th>Parámetros</th><th>Transcripción lógica</th></tr></thead>
+      <tbody>
+        {% for analysis in inspection.netlist.analyses %}
+          <tr>
+            <td><code>{{ analysis.raw }}</code></td>
+            <td>{{ analysis.type }}</td>
+            <td>{{ analysis.parameters }}</td>
+            <td>{{ analysis.description }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Sin análisis detectados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Componentes pasivos y elementos</h2>
+  <table>
+    <thead><tr><th>Nombre</th><th>Tipo</th><th>Nodos</th><th>Valor</th><th>Transcripción lógica</th></tr></thead>
+    <tbody>
+      {% for component in inspection.netlist.components %}
+        <tr>
+          <td>{{ component.name }}</td>
+          <td>{{ component.kind }}</td>
+          <td>{{ component.nodes }}</td>
+          <td>{{ component.value }}</td>
+          <td>{{ component.description }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">Sin componentes detectados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Resumen interpretado del log</h2>
+    <table>
+      <tbody>
+        {% for item in inspection.log.metadata %}
+          <tr><th>{{ item.name }}</th><td>{{ item.value }}</td></tr>
+        {% empty %}
+          <tr><td>Sin metadatos detectados en el log.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Bloques de datos</h2>
+    <table>
+      <thead><tr><th>Bloque</th><th>Columnas</th><th>Filas</th><th>Lectura</th></tr></thead>
+      <tbody>
+        {% for block in inspection.log.data_blocks %}
+          <tr>
+            <td>{{ block.label }}</td>
+            <td>{{ block.columns|default_if_none:"" }}</td>
+            <td>{{ block.rows }}</td>
+            <td>{{ block.description }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Sin bloques de datos detectados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Tabla Node / Voltage detectada</h2>
+  <table>
+    <thead><tr><th>Node</th><th>Voltage</th></tr></thead>
+    <tbody>
+      {% for row in inspection.log.node_voltage_rows %}
+        <tr><td>{{ row.node }}</td><td>{{ row.voltage }}</td></tr>
+      {% empty %}
+        <tr><td colspan="2">No se encontró una tabla Node / Voltage en el log.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Netlist final usado</h2>
+  <pre>{{ netlist }}</pre>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>stdout</h2>
+    <pre>{{ simulation.stdout_text }}</pre>
+  </div>
+  <div class="card">
+    <h2>stderr</h2>
+    <pre>{{ simulation.stderr_text }}</pre>
+  </div>
+</section>
+
+<section class="card">
+  <h2>output.log</h2>
+  <pre>{{ log_text }}</pre>
+</section>
+{% endblock %}
